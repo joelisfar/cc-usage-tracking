@@ -27,6 +27,8 @@ node scripts/usage.ts show
 
 The app shows the latest month at `/` and any month at `/YYYY-MM`.
 
+**New months create themselves.** Opening the app (or running the daily sync) in a month the tracker doesn't have yet creates it from the previous one: same allotment and target, no days off. Mark days off under "Show all days", or run `node scripts/usage.ts workday <date> off`. To set a month up by hand, use `new-month`.
+
 ## Let your agent set it up (including the daily check)
 
 Open [Claude Code](https://claude.com/claude-code) (the desktop app, for the scheduled part) in this repo and say:
@@ -38,9 +40,9 @@ That runs the [`setup-daily-sync`](.claude/skills/setup-daily-sync/SKILL.md) ski
 What the daily sync needs:
 
 - Claude Code in the Claude desktop app. Scheduled tasks run while the app is open; a missed run fires on the next launch.
-- The Claude in Chrome extension, with Chrome signed in to claude.ai. The sync reads the chart in your own browser session and only reads; it never changes claude.ai settings.
+- The app's built-in browser signed in to claude.ai. The sync reads the chart there and only reads; it never changes claude.ai settings.
 
-Without the desktop app you can still say "sync usage" any time to run the [`sync-daily-usage`](.claude/skills/sync-daily-usage/SKILL.md) skill by hand, or log a day yourself ("log $23.50 for yesterday").
+In the desktop app you can also say "sync usage" any time to run the [`sync-daily-usage`](.claude/skills/sync-daily-usage/SKILL.md) skill by hand. Without it (a terminal-only Claude Code has no built-in browser), log days yourself ("log $23.50 for yesterday") and copy the numbers from claude.ai's usage page.
 
 Other project skills: [`new-month`](.claude/skills/new-month/SKILL.md) and [`log-usage`](.claude/skills/log-usage/SKILL.md).
 

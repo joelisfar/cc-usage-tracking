@@ -10,18 +10,18 @@ Goal: a working tracker with the current month created, plus a scheduled task th
 ## What this needs
 
 - **Node >= 22.18** and **pnpm** (the CLI runs `.ts` files directly).
-- **Claude Code in the Claude desktop app.** The sync reads claude.ai's chart through Claude in Chrome, so it has to run on the user's own machine. The desktop app's scheduled tasks (`mcp__scheduled-tasks__*` tools) do that: they run while the app is open, and a missed run fires on the next launch.
-- **Claude in Chrome** installed and connected, with Chrome signed in to claude.ai.
+- **Claude Code in the Claude desktop app.** The sync reads claude.ai's chart in the app's built-in browser, so it has to run on the user's own machine. The desktop app's scheduled tasks (`mcp__scheduled-tasks__*` tools) do that: they run while the app is open, and a missed run fires on the next launch.
+- **The built-in browser signed in to claude.ai.** (Claude in Chrome does not work for this: its tool refuses claude.ai Settings pages.)
 
-If the scheduled-tasks tools are not available (for example a terminal-only Claude Code), do steps 1-4, then tell the user the daily schedule needs the desktop app, and that in the meantime they can say "sync usage" any time to run the `sync-daily-usage` skill by hand.
+If the scheduled-tasks tools are not available (for example a terminal-only Claude Code), do steps 1-2, then tell the user the daily sync needs the desktop app (its built-in browser reads the chart), and that without it they can log days themselves with the `log-usage` skill using the numbers on claude.ai's usage page.
 
 ## Steps
 
 1. **Install and check.** Run `node --version` (must be >= 22.18; if not, tell the user and stop), then `pnpm install` and `pnpm test`. Report failures instead of working around them.
 
-2. **Create the current month** if `node scripts/usage.ts list` shows none for the current UTC month. Follow the `new-month` skill (allotment, optional target percent, days off). If the `get_usage` tool is available, its `plan.extraUsage.monthlyLimit` is the real monthly limit; offer it as the allotment.
+2. **Create the current month** if `node scripts/usage.ts list` shows none for the current UTC month, or ask about days off if it was just auto-created and none are set. Follow the `new-month` skill (allotment, optional target percent, days off). If the `get_usage` tool is available, its `plan.extraUsage.monthlyLimit` is the real monthly limit; offer it as the allotment.
 
-3. **Check the Chrome path works.** Following the `chrome-browser` skill, open a NEW tab at `https://claude.ai/new#settings/usage`, wait about 4 seconds, and confirm the "Daily spend by product" chart is showing. Close the tab. If Chrome isn't connected or claude.ai isn't signed in, tell the user exactly that, ask them to fix it, and stop; do not continue to scheduling.
+3. **Check the browser path works.** In the built-in browser, open a NEW tab at `https://claude.ai/new#settings/usage`, wait about 4 seconds, and confirm the "Daily spend by product" chart is showing. Close the tab. If it lands on a sign-in page, ask the user to sign in to claude.ai in the browser pane (the sign-in persists), and stop until they have; do not continue to scheduling.
 
 4. **Do one real sync by hand.** Run the `sync-daily-usage` skill once so the user sees it work. This also surfaces any tool approvals the user needs to grant now, because a scheduled run cannot stop to ask.
 
@@ -38,7 +38,7 @@ If the scheduled-tasks tools are not available (for example a terminal-only Clau
 
 ## Tell the user at the end
 
-- The schedule only runs while the Claude desktop app is open (a missed run fires on the next launch), and Chrome must be running and signed in to claude.ai.
+- The schedule only runs while the Claude desktop app is open (a missed run fires on the next launch), and the built-in browser must stay signed in to claude.ai.
 - The tracker itself is just `pnpm dev` (http://localhost:5173); its data lives in `data/months/` and stays out of git.
-- On the 1st of a new month, create the month first (`new-month`); the sync does not create months.
+- New months create themselves: the daily sync (and the app, when opened) copies the previous month's allotment and target with no days off. Tell the agent which weekdays are off, or toggle them under "Show all days", since that changes the daily pace.
 - To change or stop the schedule, use the Scheduled page in the Code tab, or ask you.

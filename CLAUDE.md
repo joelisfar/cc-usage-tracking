@@ -10,10 +10,11 @@ Replaces a spreadsheet that tracks monthly Claude Code spend against a linear pa
 - Everything else (linear/actual running totals, remaining, the Values panel) is computed in `src/lib/calc.ts`. Never store computed values.
 - Linear pace = `allotment / workdays * dayIndex`.
 - `target` is optional: a percent of the allotment to aim for (e.g. 80). When set, the chart gets a dashed target line (`budget / workdays * dayIndex`, budget = allotment * target%) and every Month summary stat (daily target, % of target, linear difference, remaining, remaining per day) is measured against the budget instead of the allotment. The Daily log table's linear/remaining columns still use the full allotment. `new-month` carries the latest month's target forward.
+- A month that doesn't exist yet is created automatically: `ensureMonth` in `src/lib/server/store.ts` (called by the page server on every load, and by the CLI's `ensure-month`) copies the latest earlier month's allotment and target with no days off.
 
 ## Updating data (agents)
 
-Use the CLI, not hand edits: `node scripts/usage.ts <show|list|set|clear|allotment|target|workday|weekdays|new-month>` (Node 22 runs the `.ts` directly).
+Use the CLI, not hand edits: `node scripts/usage.ts <show|list|set|clear|allotment|target|workday|weekdays|new-month|ensure-month>` (Node 22 runs the `.ts` directly).
 
 **Source of truth for daily usage:** the claude.ai usage page (Settings > Usage > "Daily spend by product"). Its days are UTC and are used as-is for tracker dates (the bar "Nov 3 (UTC)" is the 2026-11-03 row). In the author's account the monthly spend limit resets at the UTC month boundary too. Don't derive daily usage from the `get_usage` month-to-date number; it doesn't line up with those days.
 

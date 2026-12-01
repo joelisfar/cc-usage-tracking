@@ -1,6 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
 import { computeMonth, formatMonth, historyOf } from '#lib/calc.ts';
 import {
+	ensureMonth,
 	listMonths,
 	readMonth,
 	setAllotment,
@@ -12,7 +13,20 @@ import type { Actions, PageServerLoad } from './$types';
 
 // `/` renders the latest month in place (no redirect); `/YYYY-MM` renders that month.
 async function resolveMonth(slug: string | undefined): Promise<string> {
-	const months = await listMonths();
+	// A new (UTC) month the tracker doesn't have yet is created from the latest earlier one: same
+	// allotment and target, no days off (mark those with "Show all days"). With no months at all there
+	// is nothing to copy from, so fall through to the "No months yet" message below.
+	const current = new Date().toISOString().slice(0, 7);
+	let months = await listMonths();
+	if (months.length && !months.includes(current)) {
+		try {
+			await ensureMonth(current);
+			months = await listMonths();
+		} catch (e) {
+			// Don't take the page down over this; show what exists and say why in the server log.
+			console.error(`Could not create ${current}:`, (e as Error).message);
+		}
+	}
 	if (!months.length) error(404, 'No months yet. Ask Claude to “make a new month”.');
 	const month = slug ?? months[months.length - 1];
 	if (!months.includes(month)) error(404, `No data for ${month}`);

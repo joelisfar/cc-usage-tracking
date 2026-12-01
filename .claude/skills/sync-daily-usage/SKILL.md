@@ -9,6 +9,10 @@ description: Fill in the tracker's daily usage from the claude.ai usage page's d
 
 Do **not** derive daily usage from `get_usage` month-to-date spend. It doesn't line up with the chart's UTC days (it ran about $11 higher than the chart's daily sum on 2026-11-05) and it would lump any gap into one day.
 
+## First: make sure the month exists
+
+Run `node scripts/usage.ts ensure-month`. If the current UTC month isn't in the tracker yet, this creates it from the latest earlier month (same allotment and target, **no days off**); otherwise it does nothing. Note in the report whether it created one, and that the user should say which weekdays are days off (or toggle them in the app under "Show all days"), since that changes the daily pace. The app does the same when it is opened in a new month, so whichever happens first wins.
+
 ## Which days to fill
 
 Run from the repo root. A UTC day is final once it has ended (00:00 UTC), so:
@@ -17,16 +21,17 @@ Run from the repo root. A UTC day is final once it has ended (00:00 UTC), so:
 2. Never fill a date whose tooltip says "in progress".
 3. If the UTC date is the 1st, the dates to fill are in the previous month: pick the previous month in the chart's date-range dropdown and read those instead. Use that month's file.
 
-## Reading the chart (Claude in Chrome)
+## Reading the chart (built-in browser)
 
-Requires the Claude in Chrome extension, signed in to claude.ai. Use the `chrome-browser` skill: load the Chrome tools, `tabs_context_mcp`, open a **new** tab, close it when done.
+Use the app's built-in browser (tools named `mcp__Claude_Browser__*`, already loaded), signed in to claude.ai. Do **not** use Claude in Chrome: its tool refuses claude.ai Settings pages.
 
-1. Navigate to `https://claude.ai/new#settings/usage`. The Settings modal opens on Usage. Wait about 4 seconds for the chart to load.
-2. Check it shows **Daily** (not Weekly), **Group by Product**, and the current month's range (e.g. "November 1 - 5"). Screenshot to confirm.
-3. For each target date, hover its bar and zoom on the chart to read the tooltip: `<Mon D> (UTC)` then `Claude Code: $X` and `Total: $X`. Use **Total**. Hover mid-bar vertically; for a short bar hover just above the axis. Use `browser_batch` to hover + zoom for all bars in one call.
-4. A date with no bar means $0.00.
+1. Open a **new** tab with `tabs_create`, then `navigate` it to `https://claude.ai/new#settings/usage`. The Settings modal opens on Usage. Wait about 4 seconds for the chart to load. The pane is phone-width, so the layout is narrow.
+2. Scroll to "Daily spend by product". Check it shows **Daily** (not Weekly), **Group by Product**, and the current month's range.
+3. Switch to the table view (the second icon next to Daily/Weekly) and read the **Total** column for each target date, with `get_page_text` or a screenshot. In the chart view, hover a bar and read the tooltip's `Total: $X` instead.
+4. A date with no row or no bar means $0.00. A row marked "in progress" is today and is never filled.
+5. Close the tab you opened when done.
 
-If you're not signed in, the page doesn't load, or the Chrome extension isn't connected, stop and report that. Do not guess or fall back to another number.
+If the page redirects to a login, shows `ERR_BLOCKED_BY_CLIENT`, or the chart or table doesn't load, stop and report that. Do not guess or fall back to another number.
 
 ## Writing
 
@@ -45,7 +50,7 @@ node scripts/usage.ts set 2026-11-04 7.11
 
 ## Report
 
-Run `node scripts/usage.ts show` and give one short summary: which dates were filled and the amounts, any non-workday that was turned on because it had spend, and the used vs linear pace. Also compare the tracker's total used to the "$X of $Y spent" headline on the same page. The headline updates in real time and includes the current UTC day, whose chart bar lags, so the headline is expected to be higher than the tracker by roughly that in-progress day's spend. Mention the gap in one line, and flag it only if it is much larger than a typical day's spend (say 3x or more), which would mean a closed day is wrong or missing.
+Run `node scripts/usage.ts show` and give one short summary: whether a new month was created (and that its days off are not set yet), which dates were filled and the amounts, any non-workday that was turned on because it had spend, and the used vs linear pace. Also compare the tracker's total used to the "$X of $Y spent" headline on the same page. The headline updates in real time and includes the current UTC day, whose chart bar lags, so the headline is expected to be higher than the tracker by roughly that in-progress day's spend. Mention the gap in one line, and flag it only if it is much larger than a typical day's spend (say 3x or more), which would mean a closed day is wrong or missing.
 
 ## Rules
 

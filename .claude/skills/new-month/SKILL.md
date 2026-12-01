@@ -7,6 +7,8 @@ description: Create a new month in the Claude Code usage tracker. Use when the u
 
 Creates `data/months/YYYY-MM.json` via the CLI. Run all commands from the repo root.
 
+Note: a new UTC month is also created automatically (by the app when opened, and by the daily sync via `ensure-month`) from the previous month's allotment and target, with no days off. Use this skill to set a month up properly up front (days off, a different allotment or target), or to fill in the days off after an automatic creation with `workday <date> off`.
+
 ## Steps
 
 1. **Pick the month.** Default to the month after the latest one (`node scripts/usage.ts list`). If the user named one ("October"), use it. The year comes from context (today's date), not a guess.

@@ -12,9 +12,13 @@
 //   new-month <YYYY-MM> <allotment> [--off d1,d2,...] [--target <percent>|none]
 //                                               create a month; weekends removed, --off dates removed too.
 //                                               Target defaults to the latest month's target.
+//   ensure-month [YYYY-MM]                      create the month (default: the current UTC month) if it doesn't exist,
+//                                               copying allotment and target from the latest earlier month, no days off.
+//                                               Does nothing if it exists, so it is safe to run every day.
 import { computeMonth, formatMonth, weekdaysOf } from '../src/lib/calc.ts';
 import {
 	createMonth,
+	ensureMonth,
 	listMonths,
 	readMonth,
 	setAllotment,
@@ -121,9 +125,20 @@ try {
 			);
 			break;
 		}
+		case 'ensure-month': {
+			const month = positional[0] ?? new Date().toISOString().slice(0, 7);
+			const { created, data: d } = await ensureMonth(month);
+			console.log(
+				created
+					? `Created ${month} from the previous month: ${d.days.filter((x) => x.workday).length} workdays, allotment ${usd(d.allotment)}, ` +
+							`target ${d.target === undefined ? 'none' : `${d.target}%`}, days off: none (mark them with "workday <date> off")`
+					: `${month} already exists`
+			);
+			break;
+		}
 		default:
 			console.error(
-				'Usage: node scripts/usage.ts <show|list|set|clear|allotment|target|workday|weekdays|new-month> ...'
+				'Usage: node scripts/usage.ts <show|list|set|clear|allotment|target|workday|weekdays|new-month|ensure-month> ...'
 			);
 			process.exit(1);
 	}

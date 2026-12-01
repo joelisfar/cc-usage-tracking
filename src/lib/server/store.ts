@@ -96,3 +96,24 @@ export async function createMonth(
 	await writeMonth(data);
 	return data;
 }
+
+/**
+ * Make sure `month` exists, creating it from the latest earlier month (same allotment and target,
+ * no days off) when it doesn't. Safe to call every day. Days off can't be known here, so callers
+ * should tell the user to mark them (`workday <date> off`).
+ */
+export async function ensureMonth(month: string): Promise<{ created: boolean; data: MonthData }> {
+	if (!isMonth(month)) throw new Error(`Bad month "${month}" (want YYYY-MM)`);
+	const months = await listMonths();
+	if (months.includes(month)) return { created: false, data: await readMonth(month) };
+	const previous = months.filter((m) => m < month).at(-1);
+	if (!previous) throw new Error(`No earlier month to copy from; create ${month} with new-month`);
+	const { allotment, target } = await readMonth(previous);
+	try {
+		return { created: true, data: await createMonth(month, allotment, [], target) };
+	} catch (e) {
+		// Another request (the app and the daily sync can overlap) may have just created it.
+		if ((await listMonths()).includes(month)) return { created: false, data: await readMonth(month) };
+		throw e;
+	}
+}
