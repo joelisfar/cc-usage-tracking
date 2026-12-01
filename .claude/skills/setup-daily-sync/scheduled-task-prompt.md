@@ -1,6 +1,6 @@
 Work in the repo at <REPO_PATH>. Read and follow .claude/skills/sync-daily-usage/SKILL.md exactly; it says how to read the chart and what to write.
 
-Summary: first run `node scripts/usage.ts ensure-month` (creates the current UTC month from the previous one if it doesn't exist yet). Then fill every closed UTC day that is not yet logged (the skill says which months and days, including the 1st of a month, when the closed days are in the previous month), using the Total from claude.ai's "Daily spend by product" chart (https://claude.ai/new#settings/usage) and `node scripts/usage.ts set <YYYY-MM-DD> <amount>`. Never use an "in progress" day, and never use the get_usage month-to-date number to compute daily usage.
+Summary: first run `node scripts/usage.ts ensure-month` (creates the current UTC month from the previous one if it doesn't exist yet). Then fill every closed UTC day that is not yet logged (the skill says which days, including the previous-month catch-up at a month boundary), using the Total from claude.ai's "Daily spend by product" chart (https://claude.ai/new#settings/usage) and `node scripts/usage.ts set <YYYY-MM-DD> <amount>`. Never use an "in progress" day, and never use the get_usage month-to-date number to compute daily usage.
 
 Rules: if you're not signed in to claude.ai or the chart doesn't load, stop and say so; do not guess. Do not change any claude.ai settings, do not hand-edit data/months/*.json, do not commit, do not message anyone on Slack or anywhere else.
 

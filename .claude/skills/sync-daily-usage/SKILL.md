@@ -19,7 +19,7 @@ Run from the repo root. A UTC day is final once it has ended (00:00 UTC), so:
 
 1. Get today's UTC date: `date -u +%Y-%m-%d`. The target is **every UTC date before that** in the current UTC month that has `usage: null`, whether or not the tracker currently treats it as a workday (weekends and days off can have real spend, e.g. Friday evening in the Americas lands on Saturday UTC). Check with `node scripts/usage.ts show --all`. This also backfills any missed run.
 2. Never fill a date whose tooltip says "in progress".
-3. If the UTC date is the 1st, the dates to fill are in the previous month: pick the previous month in the chart's date-range dropdown and read those instead. Use that month's file.
+3. **Previous-month catch-up.** A month boundary can leave the previous month's last days unfilled (the 1st fell on a weekend, or a run was missed). If the current month has no logged day yet (no day with non-null `usage`) and the tracker has the previous month, also fill the previous month: every date after its last logged date through its last day, plus any workday there still null. Pick the previous month in the chart's date-range dropdown, read those dates, and write them like any others (use that month's file; see Writing). On the 1st, when no day of the current month has ended yet, this is all there is to fill. Once the current month has a logged day, skip this step and leave the dropdown alone.
 
 ## Reading the chart (built-in browser)
 
