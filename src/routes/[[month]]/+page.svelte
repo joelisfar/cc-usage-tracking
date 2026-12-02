@@ -94,14 +94,17 @@
 		target: { label: 'Target running total', color: 'var(--chart-3)' }
 	} satisfies Chart.ChartConfig;
 
-	const chartData = $derived(
-		workdayRows.map((r, i) => ({
+	// Index 0 is the start of the month: every series begins at $0, so a single logged day is still
+	// a line instead of a lone dot.
+	const chartData = $derived([
+		{ index: 0, linear: 0, target: v.target === null ? null : 0, actual: 0 },
+		...workdayRows.map((r, i) => ({
 			index: i + 1,
 			linear: r.linear,
 			target: r.target,
 			actual: r.actual
 		}))
-	);
+	]);
 	// The target line only exists when the month has a target.
 	const series = $derived([
 		{ key: 'linear', label: chartConfig.linear.label, color: chartConfig.linear.color },
@@ -117,13 +120,14 @@
 				]),
 		{ key: 'actual', label: chartConfig.actual.label, color: chartConfig.actual.color }
 	]);
-	// Chart x values are 1-based workday numbers; map back to the date for the tooltip.
+	// Chart x values are 1-based workday numbers (0 = start of month); map back to the date for the tooltip.
 	// Axis labels: 1st, 2nd, 3rd... of the month for each workday.
 	const dayOfMonth = (i: number) => {
 		const r = workdayRows[i - 1];
 		return r ? ordinal(Number(r.date.slice(8))) : "";
 	};
 	const dateFor = (i: number) => {
+		if (i === 0) return 'Start of month';
 		const r = workdayRows[i - 1];
 		return r ? formatDay(r.date) : '';
 	};
